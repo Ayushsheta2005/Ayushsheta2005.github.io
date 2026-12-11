@@ -1,236 +1,376 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;700&display=swap" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayush Sheta · Software Engineer</title>
+<meta name="description" content="Ayush Sheta — final-year CSE at IIIT Hyderabad. Distributed systems, low-latency C++, and LLM infrastructure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident and exact, an engineer's control room rather than a brochure.
+   IDEA: a cluster status console: the page reads like the dashboard of a healthy distributed system.
+   PICTURE: a live five-node Raft cluster: heartbeats flow from the leader, elections happen, terms tick up.
+   COLOUR and TYPE: steel panels, ink black, white, alarm red as the one accent; night #16191c. Inter Tight + Inter.
+   LAYOUT: hero = cluster readout (40%) beside thin status strips; then stats band, work, projects, skills, contact. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4f5a63,#9aa6af);
+ --panel:light-dark(#d5dbe0,#22282d);--panel2:light-dark(#eef1f3,#1c2125);--rule:light-dark(#c3cbd1,#2f363c);
+ --red:#e8251a;--redsoft:light-dark(#fde3e1,#3a1d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(40px,6vw,88px) 0}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,42px);line-height:1.05;font-weight:700;margin-bottom:10px}
+.sub{color:var(--mute);max-width:62ch;margin:0 0 28px}
 
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Your Personal Website</title>
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+.mark{font:700 17px "Inter Tight",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px var(--redsoft)}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;font-weight:500;font-size:15px;padding:10px 10px;border-radius:6px}
+.links a:hover{background:var(--panel2)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(28px,5vw,64px) 0 clamp(36px,5vw,72px)}
+.console{background:var(--panel);border-radius:14px;padding:16px;position:relative}
+.console .top{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:2px 4px 10px;gap:10px;flex-wrap:wrap}
+.console .top b{color:var(--ink);font-weight:600}
+.fig{position:relative;aspect-ratio:1/1;max-height:460px;width:100%;background:var(--panel2);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:10px 4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--red);margin-bottom:14px}
+.hero h1{font-size:clamp(44px,6.4vw,78px);line-height:.98;font-weight:700;letter-spacing:-.02em}
+.hero p.lede{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:46ch;margin:18px 0 22px}
+.strips{display:grid;gap:8px;margin:0 0 26px}
+.strip{display:flex;justify-content:space-between;gap:14px;align-items:baseline;border-top:1px solid var(--rule);padding-top:8px;font-size:15px}
+.strip span{color:var(--mute)}.strip b{font-weight:600;text-align:right}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:8px;font:600 15px Inter,sans-serif;text-decoration:none;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.primary:hover{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{border-color:var(--red)}
+.toast{font-size:13px;color:var(--mute);min-height:20px;margin-top:8px}
+
+/* stats */
+.stats{background:var(--ink);color:var(--bg)}
+.stats .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0}
+.stat{padding:26px 18px 26px 0;border-right:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font:700 clamp(30px,3.4vw,42px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.stat b em{font-style:normal;color:var(--red)}
+.stat span{display:block;margin-top:8px;font-size:14px;opacity:.75}
+
+/* experience */
+.xp{display:grid;gap:0;border-top:2px solid var(--ink)}
+.job{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:26px 0;border-bottom:1px solid var(--rule)}
+.when{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.when b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.job h3{font-size:22px;line-height:1.2}
+.job .org{color:var(--mute);margin:2px 0 10px;font-size:15px}
+.job ul{margin:0;padding-left:18px}.job li{margin:4px 0}
+.badge{display:inline-block;background:var(--red);color:#fff;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;margin-left:8px;vertical-align:3px;white-space:nowrap}
+
+/* projects */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--red)}
+.card .meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.card h3{font-size:21px;line-height:1.2}
+.card p{margin:0;color:var(--mute);font-size:15.5px}
+.num{display:flex;gap:18px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid var(--rule)}
+.num div{font-size:13px;color:var(--mute)}.num b{display:block;font:700 20px "Inter Tight",sans-serif;color:var(--ink);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12.5px;background:var(--panel);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.card a.go{font-weight:600;font-size:14px;text-decoration:none}
+.card a.go:hover{color:var(--red)}
+.card.feature{grid-column:1/-1;background:var(--panel)}
+@media(min-width:900px){.card.feature{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:32px}.card.feature .num{grid-column:2;grid-row:1/span 4;flex-direction:column;border-top:0;border-left:1px solid var(--rule);padding:0 0 0 24px;margin:0;justify-content:center}}
+
+/* skills + achievements */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.sk{display:grid;gap:14px}
+.sk div{border-top:1px solid var(--rule);padding-top:10px}
+.sk h3{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.ach{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.ach li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.ach b{min-width:88px;font:700 18px "Inter Tight",sans-serif;color:var(--red);white-space:nowrap}
+
+/* contact */
+.contact{background:var(--panel)}
+.contact h2{font-size:clamp(34px,5vw,60px)}
+.mail{font:700 clamp(20px,3vw,30px) "Inter Tight",sans-serif;overflow-wrap:anywhere;margin:14px 0 18px;display:block}
+footer{padding:22px 0;font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
+
+@media(max-width:860px){.hero{grid-template-columns:1fr}.hero .console{order:2}.job{grid-template-columns:1fr;gap:6px}.two{grid-template-columns:1fr}}
+@media(max-width:600px){.links{display:none}.stat{border-right:0;border-bottom:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}.strip{flex-direction:column;gap:0}.strip b{text-align:left}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
 </head>
+<body>
+<nav><div class="wrap">
+ <a class="mark" href="#top"><span class="dot"></span>Ayush Sheta</a>
+ <div class="links"><a href="#work">Experience</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
+</div></nav>
 
-<body id="theme-body">
-  <nav id="CLASS" style="width: 120%; color: #10d6e8">
-    <a href="#about">About</a>
-    <a href="#PROfile">Profile</a>
-    <a href="#education">Education</a>
-    <a href="#achievements">Achievements</a>
-    <a href="#skills">Skills</a>
-    <a href="blog.html">Blog</a>
-    <a href="#contact">Contact</a>
-    <button id="toggle-theme" style="margin-left: 3%">
-      <b>Toggle theme</b>
-    </button>
-  </nav>
+<header class="wrap hero" id="top">
+ <div class="console" aria-label="Animated Raft consensus cluster">
+  <div class="top"><span>cluster <b>ayush-prod</b></span><span>term <b id="term">1</b> · leader <b id="leader">n1</b></span></div>
+  <div class="fig"><svg id="raft" role="img" aria-label="Five nodes; the leader sends heartbeats to followers and elections happen periodically"></svg></div>
+  <div class="legend"><span><i style="background:var(--red)"></i>leader</span><span><i style="background:var(--ink)"></i>follower</span><span><i style="background:#f2a33a"></i>candidate</span><span>click a node to fail it</span></div>
+ </div>
+ <div>
+  <div class="kick"><span class="dot"></span>Open to SDE roles · 2027</div>
+  <h1>I build systems that keep working when things fail.</h1>
+  <p class="lede">Final-year Computer Science at IIIT Hyderabad. I work on distributed storage, low-latency C++ and the infrastructure behind LLM agents.</p>
+  <div class="strips">
+   <div class="strip"><span>Now</span><b>B.Tech CSE, IIIT Hyderabad · GPA 8.85</b></div>
+   <div class="strip"><span>Most recent</span><b>AI Summer Analyst, Wells Fargo · full-time offer</b></div>
+   <div class="strip"><span>Research</span><b>iREL Lab · ad auctions &amp; budget pacing</b></div>
+  </div>
+  <div class="cta">
+   <a class="btn primary" href="#contact">Get in touch</a>
+   <a class="btn" href="https://github.com/Ayushsheta2005" target="_blank" rel="noopener">GitHub</a>
+   <a class="btn" href="#projects">See projects</a>
+  </div>
+ </div>
+</header>
 
-  <br />
-  <br />
-  <main>
-    <section id="PROfile" class="hidden-text">
-      <br />
-      <h1>WELCOME TO MY WEBSITE</h1>
-      <div id="profile" style="display: flex; flex-direction: row; align-items: center; ;">
-        <img id="koko" src="https://i.pinimg.com/736x/8e/d4/04/8ed4040e06e68818a07c3e15ac7c18dc.jpg"
-          alt="Your Profile Image" style="border-radius: 50%; max-width: 300px; height: auto;" />
-        <div id="intro" >
-          <p style="width: max-content;">
+<section class="stats" aria-label="Highlights"><div class="wrap">
+ <div class="stat"><b>AIR <em>1216</em></b><span>JEE Main · 99.91 percentile of 1.4M</span></div>
+ <div class="stat"><b>Expert</b><span>Codeforces · 4★ CodeChef</span></div>
+ <div class="stat"><b>Top <em>100</em></b><span>of 100,000 · Amazon ML Challenge 2026</span></div>
+ <div class="stat"><b>1000<em>+</em></b><span>students taught as TA for DSA &amp; Probability</span></div>
+</div></section>
 
-            <strong>Name:  </strong>Ayush<br>
-            <strong>Age: </strong> 18<br>
-            <strong>Roll No:</strong> 2023101057<br>
-          </p>
-          </p>
-        </div>
-      </div>
-    </section>
+<section class="band" id="work"><div class="wrap">
+ <h2>Experience</h2>
+ <p class="sub">Production code, research and teaching, mostly in places where correctness under failure matters.</p>
+ <div class="xp">
+  <article class="job">
+   <div class="when"><b>May – Jul 2026</b>Hyderabad</div>
+   <div><h3>AI Summer Analyst <span class="badge">Full-time offer</span></h3><div class="org">Wells Fargo &amp; Company</div>
+   <ul>
+    <li>Built an LLM agent pipeline for internal code analysis that ingests repository context and emits ranked findings across 1000+ repositories.</li>
+    <li>Designed the evaluation harness that made model output regression-testable against a labelled corpus, gating every release.</li>
+    <li>Cut false positives from 71% to 34% with a verification agent; built token-cost observability adopted by 5 teams, reducing inference spend 22%.</li>
+   </ul></div>
+  </article>
+  <article class="job">
+   <div class="when"><b>May 2025 – now</b>IIIT Hyderabad</div>
+   <div><h3>Undergraduate Researcher</h3><div class="org">iREL Lab · B.Tech thesis with Prof. Anil Nelakanti</div>
+   <ul>
+    <li>Co-built a two-sided ad marketplace simulator with GSP and VCG auctions, hybrid BM25 + kNN retrieval and NER query parsing as plugin services.</li>
+    <li>Formulated budget pacing as online constrained optimisation and benchmarked RL bidding agents against dual-descent and control baselines.</li>
+    <li>Built an open-source RAG learning middleware of 10+ microservices serving 300+ users.</li>
+   </ul></div>
+  </article>
+  <article class="job">
+   <div class="when"><b>Jan – May 2025</b>Hyderabad</div>
+   <div><h3>SDE Intern</h3><div class="org">uExcelerate</div>
+   <ul>
+    <li>Shipped Slack and Microsoft Teams integrations to production on a shared Node.js backend with per-platform adapters.</li>
+    <li>Implemented OAuth 2.0 install and token-refresh flows and idempotent webhook ingestion that stays consistent under retries and duplicate delivery.</li>
+   </ul></div>
+  </article>
+  <article class="job">
+   <div class="when"><b>Aug 2025 – now</b>3 semesters</div>
+   <div><h3>Teaching Assistant</h3><div class="org">Department of CSE, IIIT Hyderabad</div>
+   <ul><li>TA for Data Structures &amp; Algorithms, Probability &amp; Statistics and Discrete Structures: tutorials, assignments and grading for 1000+ students.</li></ul></div>
+  </article>
+ </div>
+</div></section>
 
-    <section id="about" class="hidden-text">
-      <br />
-      <h2>About Me</h2>
-      <p>
-        Welcome to my personal space! I am a computer science enthusiast
-        currently studying at IIIT Hyderabad. Passionate about technology, I
-        strive to explore new horizons and contribute to the world of
-        innovation.
-      </p>
-    </section>
+<section class="band" id="projects" style="padding-top:0"><div class="wrap">
+ <h2>Selected projects</h2>
+ <p class="sub">Built from the paper up, measured, and broken on purpose to prove they recover.</p>
+ <div class="grid">
+  <article class="card feature">
+   <div class="meta"><span>Self project · Dec 2026</span><span>Go · Postgres · ClickHouse · Claude API</span></div>
+   <h3>Tributary: multi-tenant feedback engine</h3>
+   <p>A Go pipeline ingesting Slack events, JSON and CSV feedback through a Postgres message-group queue with per-record ordering, leases, receipt fencing and a dead-letter queue, applying and acking in one transaction. Version-guarded snapshots and tombstones guarantee order-independent convergence into ClickHouse, checked by a crash-injecting property test.</p>
+   <p>A token-weighted fair scheduler (DRR) keeps LLM classification fair: under a 100× noisy neighbour, light tenants stay fast.</p>
+   <div class="num"><div><b>20K msg/s</b>applied with apply + ack in one transaction</div><div><b>466×</b>lower p99 wait for light tenants (115 s → 0.25 s)</div><div><b>5%</b>throughput cost for that fairness</div></div>
+  </article>
+  <article class="card">
+   <div class="meta"><span>Course project · 2025</span><span>Python · gRPC</span></div>
+   <h3>GFS: distributed file system</h3>
+   <p>A paper-faithful Google File System: replicated master with leader election, lease-ordered mutations, atomic record append, and a hand-rolled Reed–Solomon RS(6,3) codec.</p>
+   <div class="num"><div><b>272 MB/s</b>aggregate, 32 clients</div><div><b>1.5×</b>storage overhead (from 3×)</div><div><b>1.0 s</b>failover</div></div>
+   <div class="tags"><span>Erasure coding</span><span>Leases</span><span>184 tests</span></div>
+  </article>
+  <article class="card">
+   <div class="meta"><span>Self project · 2025–26</span><span>C++20</span></div>
+   <h3>MarketSim: order book &amp; matching engine</h3>
+   <p>A limit order book with price-time priority matching, replaying real exchange data. Indexed order management keeps cancels flat as the book grows.</p>
+   <div class="num"><div><b>58.7 ns</b>average per event</div><div><b>97.7 ns</b>p99</div><div><b>~30 ns</b>cancel, 5K–80K orders</div></div>
+   <a class="go" href="https://github.com/Ayushsheta2005/marketsim" target="_blank" rel="noopener">View code →</a>
+  </article>
+  <article class="card">
+   <div class="meta"><span>Course project · 2025</span><span>C++ · Raft</span></div>
+   <h3>RaftKV: sharded key-value store</h3>
+   <p>A fault-tolerant KV store with a shard controller, live zero-downtime shard migration and a linearizable layer on Raft, applying committed entries exactly once across crashes and partitions.</p>
+   <div class="tags"><span>Consensus</span><span>Sharding</span><span>Linearizability</span></div>
+   <a class="go" href="https://github.com/Ayushsheta2005/raftkv" target="_blank" rel="noopener">View code →</a>
+  </article>
+  <article class="card">
+   <div class="meta"><span>Self project · 2026</span><span>C++ · Python</span></div>
+   <h3>Dishcovery: search &amp; ranking</h3>
+   <p>Keyword and semantic search over 10M documents: a BM25 inverted index, HNSW vector retrieval and H3 geo indexing, fused with Reciprocal Rank Fusion and re-ranked by a LambdaMART model.</p>
+   <div class="tags"><span>BM25</span><span>HNSW</span><span>Learning to rank</span><span>10M docs</span></div>
+  </article>
+  <article class="card">
+   <div class="meta"><span>Systems · 2024</span><span>C · Linux</span></div>
+   <h3>Network file system &amp; Unix shell</h3>
+   <p>A distributed file system with a naming server, replication factor 3 and LRU-cached metadata, plus a Unix shell with pipes, redirection, job control and signal handling.</p>
+   <div class="tags"><span>Sockets</span><span>Multithreading</span><span>Syscalls</span></div>
+   <a class="go" href="https://github.com/Ayushsheta2005" target="_blank" rel="noopener">More on GitHub →</a>
+  </article>
+ </div>
+</div></section>
 
-    <section id="PROfile" class="hidden-text">
-      <br />
-      <h2>PROFILE</h2>
-      <div id="profile">
-        <div id ="chaitu">
-       
-        <p>
-          Hi there! I'm Ayush Sheta, a computer science student at IIIT
-          Hyderabad. I love coding, problem-solving, and diving into the
-          latest technologies.
-          <br />
+<section class="band" id="skills" style="padding-top:0"><div class="wrap two">
+ <div>
+  <h2>Toolbox</h2>
+  <p class="sub">What I reach for, and what I've shipped with.</p>
+  <div class="sk">
+   <div><h3>Languages</h3>Go, C++, Python, Java, JavaScript / Node.js, SQL</div>
+   <div><h3>Backend</h3>Microservices, REST, gRPC &amp; Protobuf, event-driven design, idempotency &amp; retries, OAuth 2.0</div>
+   <div><h3>Data &amp; infra</h3>PostgreSQL, ClickHouse, Redis, Elasticsearch, Prometheus, Docker, Linux</div>
+   <div><h3>Distributed &amp; AI</h3>Replication, sharding, Raft, LLM pipelines, RAG, evaluation harnesses, observability</div>
+  </div>
+ </div>
+ <div>
+  <h2>Recognition</h2>
+  <p class="sub">Competitive programming roots, still sharp.</p>
+  <ul class="ach">
+   <li><b>AIR 1216</b><span>JEE Main 2023, 99.91 percentile of 1.4M candidates</span></li>
+   <li><b>AIR 2596</b><span>JEE Advanced 2023</span></li>
+   <li><b>Expert</b><span>Codeforces; 4-star on CodeChef</span></li>
+   <li><b>Top 100</b><span>Amazon ML Challenge 2026, of 100,000 participants</span></li>
+   <li><b>Dean's List</b><span>IIIT Hyderabad, semesters 2 and 3</span></li>
+   <li><b>ACM</b><span>India Winter School 2025 on AI &amp; Finance</span></li>
+  </ul>
+ </div>
+</div></section>
 
-          Outside the realm of technology, I am a creative thinker and enjoy
-          exploring diverse interests. Whether it's experimenting with new
-          coding languages, participating in hackathons, or delving into the
-          world of cybersecurity, I am always eager to expand my skill set.
-        </p>
-      </div>
-      </div>
-    </section>
-    <br />
+<section class="band contact" id="contact"><div class="wrap">
+ <h2>Let's build something reliable.</h2>
+ <p class="sub" style="margin-bottom:0">I'm looking for software engineering roles starting 2027, in India or remote. The fastest way to reach me is email.</p>
+ <span class="mail" id="mail">ayushmsheta@gmail.com</span>
+ <div class="cta">
+  <button class="btn primary" id="copy" type="button">Copy email</button>
+  <a class="btn" href="mailto:ayushmsheta@gmail.com">Open mail app</a>
+  <a class="btn" href="https://github.com/Ayushsheta2005" target="_blank" rel="noopener">GitHub</a>
+ </div>
+ <div class="toast" id="toast" role="status"></div>
+</div></section>
 
-    <section id="education" class="hidden-text">
-      <br />
+<footer><div class="wrap">© 2026 Ayush Sheta · Hyderabad, India</div></footer>
 
-      <h2>Education</h2>
-      <ul>
-        <li><strong>Senior Secondary:</strong> SD Jain Modern School</li>
-        <li>
-          <strong>Competitive Exam Qualifications:</strong>
-          <ul>
-            <li>Kishore Vaigyanik Protsahan Yojana (KVPY)</li>
-            <li>Joint Entrance Examination (JEE) - Mains and Advanced</li>
-            <li>International Junior Science Olympiad (IJSO)</li>
-            <li>Indian Olympiad Qualifier in Mathematics (IOQM)</li>
-            <li>Indian Olympiad Qualifier in Chemistry (IOQC)</li>
-          </ul>
-        </li>
-        <li>
-          <strong>Higher Education:</strong> Pursuing studies at IIIT
-          Hyderabad
-        </li>
-        <li>
-          <strong>Notable Achievement: AIR (All India Rank) 126, Gujarat State Rank
-            6 in IJSO
-          </strong>
-        </li>
-      </ul>
-    </section>
+<script>
+{
+const svg = document.getElementById("raft");
+const termEl = document.getElementById("term"), leadEl = document.getElementById("leader");
+const N = 5, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let term = 1, leader = 0, cand = -1, down = new Set(), pulses = [], W = 0, H = 0, pos = [];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-    <section id="achievements" class="hidden-text">
-      <br />
-      <h2>Achievements</h2>
-      <ul>
-        <li>
-          Grateful for your time spent exploring my website, discovering more
-          about me. Your attention is my valued achievement.
-        </li>
-        <li>
-          Excellence in JEE Mains and Advanced, leading to admission to IIITH
-        </li>
-        <li>Swimming Bronze Medal (3rd place) IN STATE CHAMPIONSHIP</li>
-        <li>
-          Youth Trekker Award by YHAI (Youth Hostels Association of India)
-        </li>
-      </ul>
-    </section>
+function layout() {
+  W = svg.clientWidth; H = svg.clientHeight;
+  const r = Math.min(W, H) * 0.34, cx = W / 2, cy = H / 2 + 6;
+  pos = Array.from({length: N}, (_, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / N;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+}
 
-    <section id="skills" class="hidden-text">
-      <br />
-      <h2>SKILLS</h2>
+function draw() {
+  if (!W) return;
+  const ink = css("--ink"), mute = css("--mute"), rule = css("--rule"), red = "#e8251a", amber = "#f2a33a", bg = css("--panel2");
+  const nr = Math.max(18, Math.min(W, H) * 0.075);
+  let s = "";
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++)
+    s += `<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" stroke="${rule}" stroke-width="1"/>`;
+  for (const p of pulses) {
+    const a = pos[p.from], b = pos[p.to], t = p.t;
+    const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+    s += `<circle cx="${x}" cy="${y}" r="${Math.max(3, nr * 0.18)}" fill="${p.kind === "vote" ? amber : red}"/>`;
+  }
+  pos.forEach(([x, y], i) => {
+    const isL = i === leader, isC = i === cand, off = down.has(i);
+    const fill = off ? bg : isL ? red : isC ? amber : ink;
+    const txt = off ? mute : isL || isC ? "#fff" : bg;
+    if (isL && !off) s += `<circle cx="${x}" cy="${y}" r="${nr * 1.45}" fill="${red}" opacity=".14"/>`;
+    s += `<circle cx="${x}" cy="${y + 3}" r="${nr}" fill="#000" opacity=".12"/>`;
+    s += `<circle data-n="${i}" cx="${x}" cy="${y}" r="${nr}" fill="${fill}" stroke="${off ? mute : "none"}" stroke-dasharray="${off ? "4 4" : ""}" style="cursor:pointer"/>`;
+    s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Inter Tight,sans-serif" font-weight="700" font-size="${Math.round(nr * 0.62)}" fill="${txt}" pointer-events="none">n${i + 1}</text>`;
+    const label = off ? "down" : isL ? "leader" : isC ? "candidate" : "follower";
+    const ly = y + (y > H / 2 ? nr + 18 : -nr - 9);
+    if (W > 260) s += `<text x="${x}" y="${ly}" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="${mute}" pointer-events="none">${label}</text>`;
+  });
+  svg.innerHTML = s;
+  termEl.textContent = term;
+  leadEl.textContent = leader >= 0 && !down.has(leader) ? "n" + (leader + 1) : "electing…";
+}
 
-      <div class="skills-container">
-        <div class="skill-column">
-          <ul>
-            <li>
-              <div class="skill-container">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/1/19/C_Logo.png" alt="C Logo" />
-                <span>C</span>
-              </div>
-            </li>
-            <li>
-              <div class="skill-container">
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/ISO_C%2B%2B_Logo.svg/1822px-ISO_C%2B%2B_Logo.svg.png"
-                  alt="C++ Logo" />
-                <span>C++</span>
-              </div>
-            </li>
-            <li>
-              <div class="skill-container">
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/800px-Python-logo-notext.svg.png"
-                  alt="Python Logo" />
-                <span>Python</span>
-              </div>
-            </li>
-            <li>
-              <div class="skill-container">
-                <img src="https://static-00.iconduck.com/assets.00/programming-language-flask-icon-512x457-79fa8wsi.png"
-                  Logo alt=" Logo" />
-                <span>flask</span>
-              </div>
-            </li>
-            <li>
-              <div class="skill-container">
-                <img
-                  src="https://raw.githubusercontent.com/computefoundation/gnu-linux-shell-scripting/images/logo.png" />
-                <span>Shell Script</span>
-              </div>
-            </li>
+const alive = () => [...Array(N).keys()].filter(i => !down.has(i));
+function heartbeat() {
+  if (leader < 0 || down.has(leader)) return;
+  for (const i of alive()) if (i !== leader) pulses.push({from: leader, to: i, t: 0, kind: "hb"});
+}
+function elect() {
+  const a = alive();
+  if (a.length < 3) { leader = -1; cand = -1; draw(); return; } // no quorum: stay leaderless
+  const others = a.filter(i => i !== leader);
+  cand = others[Math.floor(Math.random() * others.length)];
+  leader = -1; term++;
+  for (const i of a) if (i !== cand) pulses.push({from: cand, to: i, t: 0, kind: "vote"});
+  draw();
+  setTimeout(() => { if (!down.has(cand)) { leader = cand; } cand = -1; draw(); }, still ? 0 : 900);
+}
 
-            <li>
-              <div class="skill-container">
-                <img src="https://live.staticflickr.com/8065/8220185645_dd4c773717.jpg" alt="html" />
-                <span>HTML</span>
-              </div>
-            </li>
-            <li>
-              <div class="skill-container">
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/CSS3_logo_and_wordmark.svg/1200px-CSS3_logo_and_wordmark.svg.png"
-                  alt="CSS Logo" />
-                <span>CSS</span>
-              </div>
-            </li>
-            <li>
-              <div class="skill-container">
-                <img
-                  src="https://e7.pngegg.com/pngimages/602/440/png-clipart-javascript-open-logo-number-js-angle-text.png"
-                  alt="JavaScript Logo" />
-                <span>JavaScript</span>
-              </div>
-            </li>
-    
-          </ul>
-        </div>
-      </div>
-    </section>
+let last = performance.now(), hbTimer = 0, electTimer = 0;
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  pulses.forEach(p => p.t += dt * 1.6);
+  pulses = pulses.filter(p => p.t < 1 && !down.has(p.to));
+  hbTimer += dt; electTimer += dt;
+  if (hbTimer > 0.9) { hbTimer = 0; heartbeat(); }
+  if (electTimer > 7) { electTimer = 0; elect(); }
+  if ((leader < 0 || down.has(leader)) && cand < 0 && electTimer > 1.2) { electTimer = 0; elect(); }
+  draw();
+  requestAnimationFrame(tick);
+}
 
-    <section id="blog" class="hidden-text">
-      <h2>BLOG</h2>
+svg.addEventListener("click", e => {
+  const n = e.target.dataset && e.target.dataset.n;
+  if (n === undefined) return;
+  const i = +n;
+  if (down.has(i)) down.delete(i); else down.add(i);
+  if (i === leader && down.has(i)) { electTimer = 0; }
+  draw();
+});
 
-   
-      <p>
-        <a href="blog.html" style="color: blue">Click here to open my blog</a>
-      </p>
-    </section>
+const ro = new ResizeObserver(() => { layout(); draw(); });
+ro.observe(svg);
+layout(); draw();
+if (!still) requestAnimationFrame(tick);
 
-    <section id="contact">
-      <h2>Contact Me</h2>
-      <br />
-      <p>
-        <a style="margin-right: 3%" href="mailto:ayush.sheta@students.iiit.ac.in">
-          <i class="fa-solid fa-envelope"></i>Email Me</a>
-        <a style="margin-right: 3%; color: rgb(60, 60, 218)" ; href="resume.pdf" download>Download Resume</a>
-        <a style="margin-right: 3%; color: blue" ; href="https://github.com/Ayushsheta2005" target="_blank">
-          <i class="fa-brands fa-github"> github </i>
-        </a>
-      </p>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div id="copyright-bar">
-      &copy; 2024 All rights reserved to <a href="#">Ayushsheta</a>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
+document.getElementById("copy").addEventListener("click", async () => {
+  const t = document.getElementById("toast");
+  try { await navigator.clipboard.writeText("ayushmsheta@gmail.com"); t.textContent = "Email copied."; }
+  catch (e) { t.textContent = "Copy didn't work here; the address is shown above."; }
+});
+}
+</script>
 </body>
-
 </html>
