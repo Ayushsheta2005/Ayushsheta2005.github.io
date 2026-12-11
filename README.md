@@ -1,5 +1,5 @@
 # Ayush Sheta
 
-Personal portfolio: https://ayushsheta2005.github.io
+Portfolio: https://ayushsheta2005.github.io
 
-The previous 2024 site is in this repository's git history (commit b9aab74).
+Built from the [DevPortfolio](https://github.com/RyanFitzgerald/devportfolio) template by Ryan Fitzgerald (MIT). The Astro source is on the `source` branch: edit `src/config.ts`, run `npm run build`, and copy `dist/` here.
