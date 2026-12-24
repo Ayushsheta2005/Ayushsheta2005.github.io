@@ -1,13 +1,16 @@
 export const siteConfig = {
   name: "Ayush Sheta",
-  title: "Software Engineer · IIIT Hyderabad '27",
+  title: "Final-year Computer Science at IIIT Hyderabad",
+  tagline: "I build software that keeps working when things go wrong.",
+  availability: "Open to software engineering roles starting in 2027.",
+  url: "https://ayushsheta2005.github.io/",
   description:
     "Portfolio of Ayush Sheta, final-year Computer Science student at IIIT Hyderabad: distributed systems, ML research and products.",
-  accentColor: "#1d4ed8",
   social: {
     email: "ayushmsheta@gmail.com",
     linkedin: "https://www.linkedin.com/in/ayush-sheta-91602a286",
     github: "https://github.com/Ayushsheta2005",
+    codeforces: "https://codeforces.com/profile/Aura_Farmer",
   },
   resumes: [
     { label: "SWE Resume", href: "resume/Ayush_Sheta_Resume_SWE.pdf" },
@@ -15,87 +18,100 @@ export const siteConfig = {
     { label: "Quant Resume", href: "resume/Ayush_Sheta_Resume_Quant.pdf" },
   ],
   aboutMe:
-    "I'm a final-year B.Tech Computer Science student at IIIT Hyderabad (GPA 8.85, Dean's List), graduating in May 2027. I like building software that keeps working when things go wrong: distributed storage, consensus, low-latency C++, and the evaluation and infrastructure behind LLM systems. This summer I interned at Wells Fargo as an AI Summer Analyst and received a full-time offer. I'm also an undergraduate researcher at iREL Lab, a teaching assistant for 1000+ students, a Codeforces Expert, and placed Top 100 of 100,000 in the Amazon ML Challenge 2026. I'm open to software engineering roles starting 2027.",
+    "I like distributed storage, consensus, low-latency C++, and the evaluation and infrastructure behind LLM systems. This summer I interned at Wells Fargo as an AI Summer Analyst and received a full-time offer. I'm also an undergraduate researcher at iREL Lab and a teaching assistant.",
+  highlights: [
+    { value: "Top 100", label: "of 100,000 in the Amazon ML Challenge 2026" },
+    { value: "Expert", label: "on Codeforces, and 4★ on CodeChef" },
+    { value: "1000+", label: "students taught across three courses" },
+    { value: "8.85/10", label: "GPA, Dean's List in semesters 2 and 3" },
+  ],
   skills: [
-    "C++",
-    "Go",
-    "Python",
-    "Java",
-    "JavaScript / TypeScript",
-    "SQL",
-    "PostgreSQL",
-    "ClickHouse",
-    "Redis",
-    "Elasticsearch",
-    "gRPC",
-    "Docker",
-    "Linux",
-    "PyTorch",
-    "Hugging Face",
-    "LLMs & RAG",
-    "Distributed Systems",
+    { group: "Languages", items: ["C++", "Go", "Python", "Java", "JavaScript", "TypeScript", "SQL"] },
+    { group: "Backend", items: ["PostgreSQL", "ClickHouse", "Redis", "Elasticsearch", "gRPC", "Docker", "Linux"] },
+    { group: "AI", items: ["PyTorch", "Hugging Face", "LLMs and RAG"] },
   ],
   projects: [
     {
-      name: "Fetal Sonography Reporting Platform",
-      description:
-        "A web app built for a maternity hospital in Surat: doctors enter ultrasound measurements and get a complete diagnostic PDF report to share on WhatsApp, from any phone with no login. Biometry and Doppler percentile calculations, ISUOG anatomy checklists.",
-      link: "https://github.com/Ayushsheta2005/fetal-sonography-app",
-      skills: ["React", "FastAPI", "Vercel"],
-    },
-    {
       name: "Tributary",
+      figure: "115 s → 0.25 s",
+      figureNote: "p99 wait for small customers beside one sending 100× the traffic, measured with a simulated LLM",
       description:
-        "Multi-tenant feedback ingestion and LLM classification engine. Postgres message-group queue with leases and a dead-letter queue, ClickHouse analytics, and a fair DRR scheduler that cut small tenants' p99 wait from 115 s to 0.25 s under a 100× noisy neighbour.",
+        "Collects customer feedback from Slack, JSON and CSV for many companies at once, and sorts it into topics with an LLM. A Postgres queue with leases and a dead-letter queue feeds ClickHouse, and a fair scheduler stops one noisy customer from slowing the others. Each guarantee has a test or a benchmark behind it.",
       link: "https://github.com/Ayushsheta2005/tributary",
       skills: ["Go", "PostgreSQL", "ClickHouse", "Claude API"],
     },
     {
-      name: "SAHA-AL: PII Anonymization Attack & Defense",
+      name: "Fetal Sonography Reporting Platform",
+      short: "Sonography reports",
+      figure: "63",
+      figureNote: "structures in the anatomy checklist, plus 10 soft markers",
       description:
-        "A 120K-record text-anonymization benchmark. My fine-tuned BART model leaks 0.93% of entities vs 33.86% for Microsoft Presidio; a model-inversion attack recovered ~30% of hidden PII, and adversarial hardening cut that to 0.42%.",
-      link: "https://github.com/Ayushsheta2005/saha-al-text-anonymization",
-      skills: ["PyTorch", "BART", "RoBERTa"],
+        "A web app built for a maternity hospital in Surat. Doctors enter ultrasound measurements on a phone or computer and get the finished report as a PDF, with growth percentiles, Doppler reference ranges and charts.",
+      skills: ["React", "TypeScript", "FastAPI"],
     },
     {
       name: "Google File System",
+      figure: "3× → 1.5×",
+      figureNote: "storage for cold chunks, with 6+3 erasure coding",
       description:
-        "Paper-faithful GFS: multi-master leader election, 64 MB chunks, lease-ordered mutations, automatic re-replication, and hand-rolled Reed–Solomon erasure coding that cuts storage overhead from 3× to 1.5×. 188 tests and a deterministic failure simulator.",
+        "A course project in Python and gRPC based on the Google File System paper: multiple masters with leader election, 64 MB chunks, lease-ordered writes, automatic re-replication, and hand-written Reed–Solomon coding for cold chunks. 290 tests, plus a deterministic simulator that measures what a failover can lose.",
       link: "https://github.com/Ayushsheta2005/gfs",
       skills: ["Python", "gRPC", "Protobuf"],
     },
     {
-      name: "Dishcovery",
+      name: "MarketSim",
+      figure: "80 tests",
+      figureNote: "and clean under the address and undefined-behaviour sanitizers",
       description:
-        "Multi-stage retrieval and ranking for geo-constrained food search: a C++ inverted index (PForDelta, skip lists, Roaring bitmaps), HNSW vectors and H3 geo, fused with RRF and reranked by LambdaMART, measured against Elasticsearch.",
+        "A limit order book and matching engine in C++20: price-time priority, partial fills and replay of market data in the LOBSTER format. Orders live in one contiguous pool, so a cancel takes about as long with 80,000 orders waiting as with 5,000.",
+      link: "https://github.com/Ayushsheta2005/marketsim",
+      skills: ["C++20", "CMake"],
+    },
+    {
+      name: "Dishcovery",
+      figure: "3 → 1",
+      figureNote: "keyword, vector and location search fused into one ranking",
+      description:
+        "Search for food delivery, from a misspelled query to a ranked list. I wrote the C++ index core from scratch: compressed postings, skip lists, Roaring bitmaps, HNSW vector search and early termination. Python handles query understanding and a ranking model with 46 features, served across shards.",
       link: "https://github.com/Ayushsheta2005/dishcovery",
       skills: ["C++20", "Python", "LambdaMART"],
     },
     {
-      name: "MarketSim",
+      name: "RaftKV",
+      figure: "2 layers",
+      figureNote: "written on a course framework: Raft, and a key-value store on top",
       description:
-        "C++20 limit order book and matching engine with price-time priority and real market-data replay: ~17M events/s, 58.7 ns average and 97.7 ns p99 per event, with cancels flat at ~30 ns from 5K to 80K resting orders.",
-      link: "https://github.com/Ayushsheta2005/marketsim",
-      skills: ["C++20", "Benchmarking"],
+        "A course project in C++. I wrote Raft's leader election and log replication, then a replicated key-value store that deduplicates retried requests. The networking, class skeleton and tests come from the dslabs teaching framework.",
+      link: "https://github.com/Ayushsheta2005/raftkv",
+      skills: ["C++", "Raft"],
+    },
+    {
+      name: "SAHA-AL: Anonymizing Text, Then Attacking It",
+      short: "SAHA-AL",
+      figure: "0.98%",
+      figureNote: "of entities leaked, over 11,699 held-out records",
+      description:
+        "A study with three classmates on 120,333 synthetic records. We fine-tuned BART to replace names and other personal details, then trained a second model to undo it, which recovered about 29% of them. Hardening against that attack stopped it, but also garbled the text, and the report says so.",
+      link: "https://github.com/Ayushsheta2005/saha-al-text-anonymization",
+      skills: ["PyTorch", "BART", "RoBERTa"],
     },
     {
       name: "Length Generalization in Arithmetic Transformers",
+      short: "Arithmetic transformers",
+      figure: "6 digits",
+      figureNote: "is as far as a model trained on up to 5 can reliably add",
       description:
-        "Controlled study of six positional encodings (NoPE, learned, sinusoidal, RoPE, ALiBi, Abacus) in a from-scratch transformer; traced the length-generalization cliff to carry-chain length rather than digit count.",
+        "A 616K-parameter transformer written from scratch, attention included, to study why models fail on longer sums than they trained on. It is near perfect at 6 digits and falls to about 5% by 10. Six positional encodings are implemented behind one interface; the results so far use Abacus.",
       link: "https://github.com/Ayushsheta2005/arithmetic-length-generalization",
       skills: ["PyTorch", "Transformers"],
     },
     {
-      name: "RaftKV",
-      description:
-        "Fault-tolerant sharded key-value store on Raft built from scratch: leader election, log replication, linearizable reads and writes, and live shard migration with exactly-once apply across crashes and partitions.",
-      link: "https://github.com/Ayushsheta2005/raftkv",
-      skills: ["C++", "Raft", "TCP"],
-    },
-    {
       name: "Market Signal Evaluation",
+      short: "Market signals",
+      figure: "0 models",
+      figureNote: "beat always guessing the majority class, over 63,461 predictions",
       description:
-        "Rebuilt an old 61%-accuracy stock predictor with purged walk-forward CV, Diebold–Mariano tests and net-of-cost Sharpe. Across 63,461 out-of-fold predictions, no model beat the majority-class baseline.",
+        "Can daily prices predict tomorrow's direction? I tested 20 stocks from 2010 to 2024 with purged walk-forward validation, Diebold–Mariano tests, trading costs and checks for leaked future data. The answer was no, and the pipeline is built to make that answer hard to fake.",
       link: "https://github.com/Ayushsheta2005/market-signal-eval",
       skills: ["scikit-learn", "pandas", "SciPy"],
     },
@@ -141,12 +157,9 @@ export const siteConfig = {
   education: [
     {
       school: "IIIT Hyderabad",
-      degree: "B.Tech in Computer Science and Engineering · GPA 8.85/10",
-      dateRange: "2023 - 2027",
+      degree: "B.Tech in Computer Science and Engineering",
+      dateRange: "2023 to May 2027",
       achievements: [
-        "Dean's List, Semesters 2 & 3",
-        "Top 100 of 100,000 in the Amazon ML Challenge 2026",
-        "Codeforces Expert (max 1824) · 4★ CodeChef",
         "ACM India Winter School 2025 on AI & Finance",
       ],
     },

@@ -1,0 +1,188 @@
+---
+// A toy Raft cluster: elections, heartbeats and log replication in about 150 lines, no libraries.
+// It simplifies the real protocol: a heartbeat carries the leader's whole log.
+const W = 560, H = 500;
+const spots = [0, 1, 2, 3, 4].map((i) => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+  return { x: Math.round(W / 2 + 200 * Math.cos(a)), y: Math.round(H / 2 + 20 + 184 * Math.sin(a)) };
+});
+const links = spots.flatMap((a, i) => spots.slice(i + 1).map((b) => ({ a, b })));
+---
+
+<figure class="cluster" id="cluster">
+  <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Five servers running Raft. Select one to crash or restart it.">
+    <g class="links">{links.map(({ a, b }) => <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />)}</g>
+    <g class="msgs"></g>
+    {
+      spots.map((p, i) => (
+        <g class="server" data-i={i} data-x={p.x} data-y={p.y} transform={`translate(${p.x} ${p.y}) scale(1.18)`} tabindex="0" role="button" aria-label={`Server ${i + 1}`}>
+          <ellipse class="shadow" cx="6" cy="45" rx="62" ry="9" />
+          <path class="side" d="M54-34 64-42V30L54 40z" />
+          <path class="top" d="M-54-34-44-42H64L54-34z" />
+          <rect class="front" x="-54" y="-34" width="108" height="74" />
+          <circle class="led" cx="-41" cy="-20" r="5" />
+          <text x="-29" y="-15">Server {i + 1}</text>
+          <text class="role" x="-45" y="6">follower</text>
+          <g class="log">{[0, 1, 2, 3, 4, 5].map((k) => <rect x={-45 + k * 15.4} y="17" width="12" height="13" />)}</g>
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption>
+    <p id="cluster-status" role="status">Server 1 leads. The other four copy its log.</p>
+    <button type="button" id="crash">Crash the leader</button>
+  </figcaption>
+</figure>
+
+<script>
+  const fig = document.getElementById("cluster")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const status = document.getElementById("cluster-status")!;
+  const crash = document.getElementById("crash") as HTMLButtonElement;
+  const layer = fig.querySelector(".msgs")!;
+  const FLY = 520, BEAT = 1150, WRITE = 2300, QUORUM = 3;
+
+  type Entry = { term: number };
+  type Msg = { kind: "vote?" | "vote" | "beat" | "ack"; from: number; to: number; term: number; at: number; log?: Entry[]; commit?: number; len?: number; dot?: SVGCircleElement };
+  const patience = () => 2300 + Math.random() * 2200;
+
+  const servers = [...fig.querySelectorAll<SVGGElement>(".server")].map((el, i) => ({
+    el, i, x: +el.dataset.x!, y: +el.dataset.y!,
+    up: true, role: i ? "follower" : "leader", term: 1, voted: 0 as number | null, votes: 0,
+    log: [{ term: 1 }, { term: 1 }] as Entry[], commit: 2, acked: [2, 2, 2, 2, 2], wait: patience(), beat: 0, write: WRITE,
+  }));
+  type Server = (typeof servers)[number];
+  let msgs: Msg[] = [];
+  let now = 0;
+  const confirmed = (l: Server) => l.acked.filter(Boolean).length >= QUORUM;
+  const leader = () => servers.filter((s) => s.up && s.role === "leader").sort((a, b) => b.term - a.term)[0];
+
+  function send(m: Omit<Msg, "at">) {
+    const msg: Msg = { ...m, at: now + FLY };
+    if (!still.matches) {
+      msg.dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      msg.dot.setAttribute("r", m.kind === "ack" ? "3.5" : "6");
+      msg.dot.setAttribute("class", m.kind.startsWith("vote") ? "vote" : m.kind);
+      layer.append(msg.dot);
+    }
+    msgs.push(msg);
+  }
+  const others = (s: Server) => servers.filter((o) => o !== s);
+  function follow(s: Server, term: number) {
+    if (term > s.term) { s.term = term; s.voted = null; }
+    s.role = "follower"; s.wait = patience();
+  }
+  function heartbeat(s: Server) {
+    s.beat = BEAT;
+    others(s).forEach((o) => send({ kind: "beat", from: s.i, to: o.i, term: s.term, log: s.log.slice(), commit: s.commit }));
+  }
+  function receive(m: Msg) {
+    const s = servers[m.to];
+    if (!s.up) return;
+    if (m.term > s.term) { const w = s.wait; follow(s, m.term); if (m.kind === "vote?") s.wait = w; }
+    if (m.kind === "vote?") {
+      const mine = s.log.at(-1)?.term ?? 0, theirs = m.log!.at(-1)?.term ?? 0;
+      const fresh = theirs > mine || (theirs === mine && m.log!.length >= s.log.length);
+      if (m.term === s.term && s.voted === null && fresh) {
+        s.voted = m.from; s.wait = patience();
+        send({ kind: "vote", from: s.i, to: m.from, term: s.term });
+      }
+    } else if (m.kind === "vote" && s.role === "candidate" && m.term === s.term) {
+      if (++s.votes >= QUORUM) { s.role = "leader"; s.acked = servers.map(() => 0); s.write = WRITE; heartbeat(s); }
+    } else if (m.kind === "beat" && m.term === s.term) {
+      follow(s, m.term);
+      s.log = m.log!.slice(); s.commit = Math.min(m.commit!, s.log.length);
+      send({ kind: "ack", from: s.i, to: m.from, term: s.term, len: s.log.length });
+    } else if (m.kind === "ack" && s.role === "leader" && m.term === s.term) {
+      s.acked[m.from] = m.len!; s.acked[s.i] = s.log.length;
+      const n = [...s.acked].sort((a, b) => b - a)[QUORUM - 1];
+      if (n > s.commit && s.log[n - 1].term === s.term) s.commit = n;
+    }
+  }
+  function step(dt: number) {
+    now += dt;
+    const due = msgs.filter((m) => m.at <= now);
+    msgs = msgs.filter((m) => m.at > now);
+    due.forEach((m) => { m.dot?.remove(); receive(m); });
+    for (const s of servers) {
+      if (!s.up) continue;
+      if (s.role === "leader") {
+        if ((s.write -= dt) <= 0) { s.write = WRITE; s.log.push({ term: s.term }); }
+        if ((s.beat -= dt) <= 0) heartbeat(s);
+      } else if ((s.wait -= dt) <= 0) {
+        s.role = "candidate"; s.term++; s.voted = s.i; s.votes = 1; s.wait = patience();
+        others(s).forEach((o) => send({ kind: "vote?", from: s.i, to: o.i, term: s.term, log: s.log.slice() }));
+      }
+    }
+  }
+  function draw() {
+    for (const m of msgs) {
+      if (!m.dot) continue;
+      const a = servers[m.from], b = servers[m.to], t = 1 - (m.at - now) / FLY;
+      m.dot.setAttribute("cx", String(a.x + (b.x - a.x) * t));
+      m.dot.setAttribute("cy", String(a.y + (b.y - a.y) * t));
+    }
+    for (const s of servers) {
+      const role = s.up ? s.role : "down";
+      if (s.el.dataset.role !== role) {
+        s.el.dataset.role = role;
+        s.el.querySelector(".role")!.textContent = role;
+        s.el.setAttribute("aria-label", `Server ${s.i + 1}, ${role}. ${s.up ? "Crash" : "Restart"} it`);
+      }
+      const from = Math.max(0, s.log.length - 6);
+      s.el.querySelectorAll(".log rect").forEach((r, k) => {
+        const n = from + k;
+        r.setAttribute("class", n < s.commit ? "done" : n < s.log.length ? "new" : "");
+      });
+    }
+    const up = servers.filter((s) => s.up).length, l = leader();
+    const text = up < QUORUM
+      ? `${up === 0 ? "None" : `Only ${up}`} of 5 left. No majority, so the cluster refuses writes instead of guessing. Restart one.`
+      : l && !confirmed(l)
+        ? `Server ${l.i + 1} won the vote for term ${l.term}.`
+      : l
+        ? `Server ${l.i + 1} leads term ${l.term}. ${up === 5 ? "The other four copy its log." : `${5 - up} down, and every committed entry survives.`}`
+        : "No leader. The first server to run out of patience asks for votes.";
+    if (status.textContent !== text) status.textContent = text;
+    const label = l || up >= QUORUM ? "Crash the leader" : "Restart everything";
+    if (crash.textContent !== label) crash.textContent = label;
+    crash.setAttribute("aria-disabled", String(!l && up >= QUORUM));
+  }
+  // Without motion, jump to the state the cluster settles in.
+  function settle() {
+    for (let t = 0; t < 30000; t += 50) {
+      step(50);
+      const l = leader();
+      if (t > 3000 && l && confirmed(l)) break;
+    }
+    draw();
+  }
+  function toggle(s: Server) {
+    s.up = !s.up;
+    if (s.up) { s.role = "follower"; s.wait = patience(); }
+    msgs = msgs.filter((m) => { if (m.from !== s.i || s.up) return true; m.dot?.remove(); return false; });
+    still.matches ? settle() : draw();
+  }
+  servers.forEach((s) => {
+    s.el.addEventListener("click", () => toggle(s));
+    s.el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(s); } });
+  });
+  crash.addEventListener("click", () => {
+    const l = leader();
+    if (l) toggle(l);
+    else if (servers.filter((s) => s.up).length < QUORUM) servers.filter((s) => !s.up).forEach(toggle);
+  });
+
+  let seen = false, last = 0;
+  function frame(t: number) {
+    if (!seen || document.hidden || still.matches) { last = 0; return; }
+    if (last) step(Math.min(50, t - last));
+    last = t; draw(); requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!last) requestAnimationFrame(frame); };
+  const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); });
+  watch.observe(fig);
+  document.addEventListener("visibilitychange", wake);
+  still.addEventListener("change", wake);
+  draw();
+</script>
