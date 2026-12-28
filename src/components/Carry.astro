@@ -1,0 +1,58 @@
+---
+// Pick a length, see a sum with its carries, and how often the trained model gets that length right.
+// The accuracies are the measured ones from the arithmetic project.
+import { find } from "../content";
+const c = find("arithmetic-transformers").chart;
+const right = c.kind === "line" ? c.series[0].values : [];
+---
+
+<figure class="demo carry" id="carry" data-right={right.join(",")} hidden>
+  <div class="sum" aria-hidden="true"><div class="carries"></div><div class="a"></div><div class="b"></div><div class="total"></div></div>
+  <p class="lengths-title">Digits in each number, and how often my model is fully right</p>
+  <div class="lengths" role="group" aria-label="Digits in each number">
+    {right.map((v, i) => (
+      <button type="button" data-n={i + 1} aria-label={`${i + 1} ${i ? "digits" : "digit"}, ${v}% right`}><span class="bar"><i style={`height:${v}%`} /></span>{i + 1}</button>
+    ))}
+  </div>
+  <figcaption>
+    <p role="status"></p>
+    <button type="button" class="act">New sum</button>
+  </figcaption>
+</figure>
+
+<script>
+  const fig = document.getElementById("carry")!;
+  const right = fig.dataset.right!.split(",").map(Number);
+  const status = fig.querySelector("figcaption p")!;
+  const row = (cls: string, text: string, size: number) => {
+    const el = fig.querySelector(cls)!;
+    el.replaceChildren(...text.padStart(size).split("").map((ch) => Object.assign(document.createElement("span"), { textContent: ch })));
+  };
+  let n = 8;
+  const digits = () => Array.from({ length: n }, (_, i) => (i || n === 1 ? Math.floor(Math.random() * 10) : 1 + Math.floor(Math.random() * 9)));
+  function draw() {
+    const a = digits(), b = digits();
+    let carry = 0, run = 0, longest = 0, total = "", marks = "";
+    for (let i = n - 1; i >= 0; i--) {
+      const s = a[i] + b[i] + carry;
+      total = (s % 10) + total;
+      carry = s > 9 ? 1 : 0;
+      marks = (carry ? "1" : " ") + marks;
+      run = carry ? run + 1 : 0;
+      longest = Math.max(longest, run);
+    }
+    const size = n + 1;
+    row(".carries", marks + " ", size);
+    row(".a", a.join(""), size);
+    row(".b", "+" + b.join(""), size);
+    row(".total", (carry ? "1" : "") + total, size);
+    fig.style.setProperty("--n", String(size));
+    fig.querySelectorAll<HTMLElement>("[data-n]").forEach((el) => el.setAttribute("aria-pressed", String(+el.dataset.n! === n)));
+    const carries = longest === 0 ? "No carries here." : `Longest run of carries: ${longest}.`;
+    const skill = n <= 5 ? "It trained on sums this long, and gets them all." : n === 6 ? "One digit past its training, and still right every time." : `Past its training, it gets only ${right[n - 1]}% of them right.`;
+    status.textContent = `${carries} ${skill}`;
+  }
+  fig.querySelectorAll<HTMLElement>("[data-n]").forEach((el) => el.addEventListener("click", () => { n = +el.dataset.n!; draw(); }));
+  fig.querySelector(".act")!.addEventListener("click", draw);
+  draw();
+</script>

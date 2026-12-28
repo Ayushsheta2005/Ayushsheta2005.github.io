@@ -1,0 +1,108 @@
+---
+// Draws a project's result at build time. Text is HTML, so it keeps its size however wide the chart is.
+import type { Chart } from "../content";
+interface Props { chart: Chart }
+const { chart: c } = Astro.props;
+const pct = (v: number, min: number, max: number) => ((v - min) / (max - min)) * 100;
+const num = (v: number) => v.toLocaleString("en-US").replace("-", "−");
+const signed = (v: number) => (v > 0 ? "+" : "") + num(v);
+---
+
+<div class={`chart ${c.kind === "line" ? "curve" : c.kind}`}>
+  <p class="chart-title">{c.title}</p>
+
+  {c.kind === "bars" && (
+    <div class="rows">
+      {c.rows.map((r) => (
+        <div class:list={["row", { hot: r.hot }]}>
+          <span class="name">{r.label}</span>
+          <span class="track"><i style={`--r:${r.value / Math.max(...c.rows.map((x) => x.value))}`} /><b>{r.text}</b></span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {c.kind === "dots" && (
+    <div class="rows">
+      {c.rows.map((r) => (
+        <div class:list={["row", { hot: r.hot }]}>
+          <span class="name">{r.label}</span>
+          <span class="track rail"><i class="dot" style={`left:${pct(r.value, c.min, c.max)}%`} /><b style={`left:${pct(r.value, c.min, c.max)}%`}>{r.text}</b></span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {c.kind === "range" && (
+    <div class="rows">
+      {c.rows.map((r) => (
+        <div class="row">
+          <span class="name">{r.label}</span>
+          <span class="track" data-tip={`${signed(r.value)} points, give or take ${r.err}`}>
+            <em class="zero" style={`left:${pct(0, c.min, c.max)}%`} />
+            <i class="span" style={`left:${pct(r.value - r.err, c.min, c.max)}%;width:${pct(2 * r.err + c.min, c.min, c.max)}%`} />
+            <i class="dot" style={`left:${pct(r.value, c.min, c.max)}%`} />
+          </span>
+          <b>{signed(r.value)}</b>
+        </div>
+      ))}
+      <div class="row foot"><span class="name" /><span class="track"><small style={`left:${pct(0, c.min, c.max)}%`}>{c.zero}</small></span><b /></div>
+    </div>
+  )}
+
+  {c.kind === "pairs" && (
+    <div class="rows">
+      <p class="legend"><span>{c.names[0]}</span><span class="hot">{c.names[1]}</span></p>
+      {c.rows.map((r) => (
+        <div class="row">
+          <span class="name">{r.label}</span>
+          <span class="track rail" data-tip={`${c.names[0]} ${r.from}${c.unit}, ${c.names[1].toLowerCase()} ${r.to}${c.unit}`}>
+            <i class="span" style={`left:${(Math.min(r.from, r.to) / c.max) * 100}%;width:${(Math.abs(r.to - r.from) / c.max) * 100}%`} />
+            <i class="dot" style={`left:${(r.from / c.max) * 100}%`} />
+            <i class="dot hot" style={`left:${(r.to / c.max) * 100}%`} />
+          </span>
+          <b>{r.to.toFixed(2)}{c.unit}</b>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {c.kind === "line" && (() => {
+    const at = c.at ?? c.x.map((_, i) => i);
+    const X = (i: number) => pct(at[i], at[0], at.at(-1)!);
+    const Y = (v: number) => 100 - pct(v, c.min, c.max);
+    return (
+      <div class="plot">
+        <div class="ticks">{c.ticks.map((t) => <span style={`top:${Y(t)}%`}>{num(t)}{c.unit}</span>)}</div>
+        <div class="area">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {c.ticks.map((t) => <line class:list={["grid", { base: t === 0 }]} x1="0" x2="100" y1={Y(t)} y2={Y(t)} />)}
+            {c.series.map((s) => <polyline class:list={{ hot: s.hot }} points={s.values.map((v, i) => `${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(" ")} />)}
+          </svg>
+          {c.series.map((s) => s.values.map((v, i) => (
+            <i class:list={["dot", { hot: s.hot, small: c.x.length > 12 }]} style={`left:${X(i)}%;top:${Y(v)}%`} data-tip={`${c.series.length > 1 ? `${s.name}, ` : ""}${c.x[i]}: ${num(v)}${c.unit}`} />
+          )))}
+          {c.series.length > 1 && c.series.map((s) => <span class="end" style={`top:${Y(s.values.at(-1)!)}%`}>{s.name}</span>)}
+        </div>
+        <div class="xs">{c.show.map((i, k) => <span class:list={{ first: k === 0, last: k === c.show.length - 1 }} style={`left:${X(i)}%`}>{c.x[i]}</span>)}</div>
+        <p class="x-name">{c.xName}</p>
+      </div>
+    );
+  })()}
+
+  {c.kind === "blocks" && (
+    <div class="rows">
+      {c.rows.map((r) => (
+        <div class:list={["stack", { hot: r.hot }]}>
+          <p><b>{r.total}</b> {r.label}</p>
+          <div>{Array.from({ length: r.total }, (_, i) => <i class:list={{ spare: i >= r.data }} />)}</div>
+        </div>
+      ))}
+      <p class="legend blocks-key"><span class="full">Data</span><span class="spare">Spare</span></p>
+    </div>
+  )}
+
+  {c.kind === "steps" && (
+    <ol>{c.rows.map((r) => <li class={r.who}><b>{r.who}</b><span>{r.does}</span></li>)}</ol>
+  )}
+</div>

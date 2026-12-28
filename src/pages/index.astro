@@ -1,56 +1,151 @@
 ---
-import Header from "../components/Header.astro";
-import Hero from "../components/Hero.astro";
-import About from "../components/About.astro";
-import Projects from "../components/Projects.astro";
-import Experience from "../components/Experience.astro";
-import Education from "../components/Education.astro";
-import Footer from "../components/Footer.astro";
-import { siteConfig } from "../config";
-import "../styles/global.css";
+import Base from "../layouts/Base.astro";
+import Book from "../components/Book.astro";
+import Carry from "../components/Carry.astro";
+import Chart from "../components/Chart.astro";
+import Cluster from "../components/Cluster.astro";
+import Lens from "../components/Lens.astro";
+import { find, jobs, lenses, records, resumes, site, skills } from "../content";
 
-const title = `${siteConfig.name}, software engineer`;
-const person = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: siteConfig.name,
-  url: siteConfig.url,
-  jobTitle: "Software engineer",
-  affiliation: { "@type": "CollegeOrUniversity", name: "IIIT Hyderabad" },
-  sameAs: [siteConfig.social.github, siteConfig.social.linkedin, siteConfig.social.codeforces],
+const cards = lenses[0].projects.map(find);
+const used = (id: string) => {
+  if (jobs.some((j) => j.where === id)) return { label: id.split(",")[0], href: "#experience" };
+  const p = find(id);
+  return { label: p.short ?? p.name, href: `projects/${p.slug}/` };
 };
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={siteConfig.description} />
-    <link rel="canonical" href={siteConfig.url} />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <meta name="theme-color" content="#1d4ed8" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={siteConfig.tagline} />
-    <meta property="og:url" content={siteConfig.url} />
-    <meta property="og:image" content={`${siteConfig.url}og.png`} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
-  </head>
-  <body>
-    <Header />
-    <main>
-      <Hero />
-      <About />
-      <Projects />
-      <Experience />
-      <Education />
-    </main>
-    <Footer />
-  </body>
-</html>
+<Base title={`${site.name}, software engineer`} description={site.description}>
+  <section class="hero">
+    <div class="who">
+      <h1>{site.name}</h1>
+      <p class="line" id="line">{lenses[0].line}</p>
+      <p class="intro">{site.intro}</p>
+      <div class="pick">
+        <p>Show me the work in</p>
+        <Lens label="Area of work" />
+      </div>
+      <p class="buttons">{resumes.map((r) => <a href={r.href} data-resume={r.id} class:list={{ on: r.id === "swe" }} target="_blank" rel="noopener">{r.label}</a>)}</p>
+    </div>
+    <div class="stage">
+      <Cluster />
+      <Carry />
+      <Book />
+      <p class="from">
+        <a data-from="raft" href="projects/raftkv/">A sketch of RaftKV, my key-value store</a>
+        <a data-from="carry" href="projects/arithmetic-transformers/" hidden>Accuracy measured in my arithmetic study</a>
+        <a data-from="book" href="projects/market-maker/" hidden>A toy with random orders. See what a real day showed</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="head">
+      <h2>Projects</h2>
+      <Lens label="Filter projects by area" />
+    </div>
+    <p class="sub" id="count" role="status">{cards.length} projects, each with its measured result and what it still can't do.</p>
+    <div class="cards short" data-n={cards.length}>
+      {cards.map((p) => (
+        <article data-slug={p.slug}>
+          <a class="pic" href={`projects/${p.slug}/`} tabindex="-1" aria-hidden="true" style={`view-transition-name:pic-${p.slug}`}><Chart chart={p.chart} /></a>
+          <h3><a href={`projects/${p.slug}/`}>{p.short ?? p.name}</a></h3>
+          <p class="kind">{p.kind}</p>
+          <p>{p.finding}</p>
+          <p class="made">{p.stack.join(", ")}</p>
+          <p class="go">
+            <a href={`projects/${p.slug}/`} aria-label={`How ${p.short ?? p.name} works`}>How it works</a>
+            {p.code && <a href={p.code} aria-label={`Code of ${p.short ?? p.name} on GitHub`}>Code</a>}
+          </p>
+        </article>
+      ))}
+    </div>
+    <button type="button" class="more" id="more">Show all {cards.length} projects</button>
+    <p class="rest" id="rest" hidden>Also built: <span></span></p>
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+    <ol>
+      {jobs.map((j) => (
+        <li>
+          <div>
+            <h3>{j.where}</h3>
+            <p class="role">{j.what}</p>
+            <p class="when">{j.when}{j.note && <><br />{j.note}</>}</p>
+          </div>
+          <ul>{j.points.map((t) => <li>{t}</li>)}</ul>
+          <p class="big"><b>{j.figure}</b> {j.figureNote}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="skills">
+    <h2>Skills, and where I used them</h2>
+    <div class="groups">
+      {skills.map((g) => (
+        <div>
+          <h3>{g.group}</h3>
+          <dl>
+            {g.items.map(([name, ids]) => (
+              <div><dt>{name}</dt><dd>{ids.map(used).map((u, i) => <>{i > 0 && ", "}<a href={u.href}>{u.label}</a></>)}</dd></div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="record">
+    <h2 class="sr">Results and education</h2>
+    <dl>
+      {records.map((r) => <div><dt>{r.href ? <a href={r.href}>{r.label}</a> : r.label}</dt><dd>{r.value}</dd></div>)}
+    </dl>
+  </section>
+</Base>
+
+<script is:inline define:vars={{ lenses, total: cards.length }}>
+  // Applies a lens to the whole page: the line, the demo, the résumé and which projects show, in what order.
+  const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
+  const cardOf = Object.fromEntries(all(".cards article").map((el) => [el.dataset.slug, el]));
+  const words = { swe: "software", ml: "machine learning", quant: "quant" };
+  function apply(id) {
+    const lens = lenses.find((l) => l.id === id) ?? lenses[0], demo = lens.demo;
+    document.documentElement.dataset.lens = lens.id;
+    $("#line").textContent = lens.line;
+    all("[data-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === lens.id)));
+    all("[data-resume]").forEach((a) => a.classList.toggle("on", a.dataset.resume === lens.resume));
+    $("#cluster").hidden = demo !== "raft"; $("#carry").hidden = demo !== "carry"; $("#book").hidden = demo !== "book";
+    all("[data-from]").forEach((a) => (a.hidden = a.dataset.from !== demo));
+    const others = lenses[0].projects.filter((s) => !lens.projects.includes(s));
+    [...lens.projects, ...others].forEach((s) => { cardOf[s].hidden = !lens.projects.includes(s); $(".cards").append(cardOf[s]); });
+    $(".cards").dataset.n = lens.projects.length;
+    $("#count").textContent = lens.id === "all"
+      ? `${total} projects, each with its measured result and what it still can't do.`
+      : `${lens.projects.length} of ${total} projects, the closest to ${words[lens.id]} first.`;
+    $("#more").textContent = `Show all ${lens.projects.length} projects`;
+    $("#more").hidden = lens.projects.length <= 6 || !$(".cards").classList.contains("short");
+    $("#rest").hidden = !others.length;
+    $("#rest span").replaceChildren(...others.flatMap((s, i) => {
+      const from = cardOf[s].querySelector("h3 a"), a = document.createElement("a");
+      a.href = from.getAttribute("href"); a.textContent = from.textContent;
+      return i ? [", ", a] : [a];
+    }));
+  }
+  all("[data-set]").forEach((b) => b.addEventListener("click", () => {
+    const top = b.getBoundingClientRect().top;
+    apply(b.dataset.set);
+    scrollBy({ top: b.getBoundingClientRect().top - top, behavior: "instant" }); // keep the button under the pointer
+    const url = new URL(location.href);
+    b.dataset.set === "all" ? url.searchParams.delete("for") : url.searchParams.set("for", b.dataset.set);
+    try { history.replaceState(null, "", url); } catch {}
+  }));
+  $("#more").addEventListener("click", () => {
+    $(".cards").classList.remove("short");
+    $("#more").hidden = true;
+    $(".cards article:nth-child(7) h3 a").focus();
+  });
+  const asked = new URLSearchParams(location.search).get("for");
+  if (asked) apply(asked);
+</script>

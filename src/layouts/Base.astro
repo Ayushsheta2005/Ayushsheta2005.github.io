@@ -1,0 +1,89 @@
+---
+import "../styles/global.css";
+import { resumes, site } from "../content";
+interface Props { title: string; description: string; root?: string; path?: string; about?: object }
+const { title, description, root = "", path = "", about } = Astro.props;
+const url = site.url + path;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: site.url,
+  jobTitle: "Software engineer",
+  affiliation: { "@type": "CollegeOrUniversity", name: "IIIT Hyderabad" },
+  sameAs: [site.github, site.linkedin, site.codeforces],
+};
+const face = (name: string, file: string, weights: string) =>
+  `@font-face{font-family:"${name}";src:url(${root}fonts/${file}.woff2) format("woff2");font-weight:${weights};font-display:swap}`;
+---
+
+<!doctype html>
+<html lang="en" data-lens="all">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/svg+xml" href={`${root}favicon.svg`} />
+    <link rel="sitemap" href={`${root}sitemap-index.xml`} />
+    <meta name="theme-color" content="#ff4a1c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={`${site.url}og.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={`${root}fonts/sofia-condensed.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={face("Sofia Sans Condensed", "sofia-condensed", "1 1000") + face("Instrument Sans", "instrument", "400 700")} />
+    <script is:inline>document.documentElement.classList.add("js")</script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(about ?? person)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="home" href={root || "#main"}>{site.name}</a>
+      <nav aria-label="Main">
+        <a href={`${root}#projects`}>Projects</a>
+        <a href={`${root}#experience`}>Experience</a>
+        <a href={`${root}#skills`}>Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer id="contact">
+      <h2>Get in touch</h2>
+      <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a> <button type="button" id="copy" data-copy={site.email}>Copy</button></p>
+      <ul>
+        <li><a href={site.github} rel="me">GitHub</a></li>
+        <li><a href={site.linkedin} rel="me">LinkedIn</a></li>
+        <li><a href={site.codeforces} rel="me">Codeforces</a></li>
+        {resumes.map((r) => <li><a href={root + r.href} target="_blank" rel="noopener">{r.label}</a></li>)}
+      </ul>
+    </footer>
+    <p id="tip" hidden></p>
+  </body>
+</html>
+
+<script>
+  const copy = document.getElementById("copy")!;
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(copy.dataset.copy!); copy.textContent = "Copied"; }
+    catch { copy.textContent = "Press and hold to copy"; }
+    setTimeout(() => (copy.textContent = "Copy"), 2000);
+  });
+
+  // One tooltip for every chart mark that has a data-tip.
+  const tip = document.getElementById("tip")!;
+  document.addEventListener("pointerover", (e) => {
+    const mark = (e.target as Element).closest<HTMLElement>("[data-tip]");
+    tip.hidden = !mark;
+    if (!mark) return;
+    tip.textContent = mark.dataset.tip!;
+    const r = mark.getBoundingClientRect(), w = tip.offsetWidth;
+    const x = r.width > 60 ? e.clientX : r.left + r.width / 2;
+    tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, x - w / 2))}px`;
+    tip.style.top = `${r.top - tip.offsetHeight - 8}px`;
+  });
+  addEventListener("scroll", () => (tip.hidden = true), { passive: true });
+</script>

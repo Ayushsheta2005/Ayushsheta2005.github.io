@@ -9,7 +9,7 @@ const spots = [0, 1, 2, 3, 4].map((i) => {
 const links = spots.flatMap((a, i) => spots.slice(i + 1).map((b) => ({ a, b })));
 ---
 
-<figure class="cluster" id="cluster">
+<figure class="demo cluster" id="cluster">
   <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Five servers running Raft. Select one to crash or restart it.">
     <g class="links">{links.map(({ a, b }) => <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />)}</g>
     <g class="msgs"></g>
@@ -30,7 +30,7 @@ const links = spots.flatMap((a, i) => spots.slice(i + 1).map((b) => ({ a, b })))
   </svg>
   <figcaption>
     <p id="cluster-status" role="status">Server 1 leads. The other four copy its log.</p>
-    <button type="button" id="crash">Crash the leader</button>
+    <button type="button" id="crash" class="act">Crash the leader</button>
   </figcaption>
 </figure>
 

@@ -1,0 +1,74 @@
+---
+import Base from "../../layouts/Base.astro";
+import Chart from "../../components/Chart.astro";
+import { find, lenses, projects, site, type Chart as ChartData } from "../../content";
+
+export const getStaticPaths = () => projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const order = lenses[0].projects;
+const next = find(order[(order.indexOf(p.slug) + 1) % order.length]);
+
+// The same numbers as the chart, as a table.
+function table(c: ChartData): { head: string[]; rows: (string | number)[][] } | null {
+  switch (c.kind) {
+    case "bars": case "dots": return { head: ["", "Value"], rows: c.rows.map((r) => [r.label, r.text]) };
+    case "range": return { head: ["", "Points", "95% interval"], rows: c.rows.map((r) => [r.label, r.value, `${(r.value - r.err).toFixed(2)} to ${(r.value + r.err).toFixed(2)}`]) };
+    case "pairs": return { head: ["", ...c.names], rows: c.rows.map((r) => [r.label, r.from + c.unit, r.to + c.unit]) };
+    case "line": return { head: [c.xName, ...c.series.map((s) => s.name)], rows: c.x.map((x, i) => [x, ...c.series.map((s) => s.values[i] + c.unit)]) };
+    default: return null;
+  }
+}
+const data = table(p.chart);
+const about = {
+  "@context": "https://schema.org",
+  "@type": p.code ? "SoftwareSourceCode" : "CreativeWork",
+  name: p.name,
+  description: p.finding,
+  url: `${site.url}projects/${p.slug}/`,
+  author: { "@type": "Person", name: site.name, url: site.url },
+  ...(p.code && { codeRepository: p.code }),
+};
+const parts = [
+  { title: "How it works", items: p.how },
+  { title: "How I checked it", items: p.checked },
+  { title: "What it can't do yet", items: p.limits },
+];
+---
+
+<Base title={`${p.name}, by ${site.name}`} description={p.finding} root="../../" path={`projects/${p.slug}/`} about={about}>
+  <article class="case">
+    <header>
+      <div>
+        <p class="kind">{p.kind}</p>
+        <h1>{p.name}</h1>
+        <p class="line">{p.finding}</p>
+        <p class="buttons">
+          {p.code && <a class="on" href={p.code}>Code on GitHub</a>}
+          <a href="../../#projects">All projects</a>
+        </p>
+      </div>
+      <div class="why">
+        <h2>The problem</h2>
+        <p>{p.problem}</p>
+        <p>Built with {p.stack.join(", ")}.{p.credit && ` ${p.credit}`}</p>
+      </div>
+    </header>
+    <div class="body">
+      <figure class="pic" style={`view-transition-name:pic-${p.slug}`}>
+        <Chart chart={p.chart} />
+        <figcaption>{p.chart.note}</figcaption>
+        {data && (
+          <details>
+            <summary>Show the numbers</summary>
+            <table>
+              <thead><tr>{data.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+              <tbody>{data.rows.map(([first, ...rest]) => <tr><th scope="row">{first}</th>{rest.map((v) => <td>{v}</td>)}</tr>)}</tbody>
+            </table>
+          </details>
+        )}
+      </figure>
+      {parts.map((s) => s.items && <section><h2>{s.title}</h2><ul>{s.items.map((t) => <li>{t}</li>)}</ul></section>)}
+    </div>
+    <a class="next" href={`../${next.slug}/`}><span>Next project</span>{next.name}</a>
+  </article>
+</Base>

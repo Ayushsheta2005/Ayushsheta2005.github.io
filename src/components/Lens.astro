@@ -1,0 +1,8 @@
+---
+import { lenses } from "../content";
+interface Props { label: string }
+---
+
+<div class="lens" role="group" aria-label={Astro.props.label}>
+  {lenses.map((l) => <button type="button" data-set={l.id} aria-pressed={String(l.id === "all")}>{l.label}</button>)}
+</div>

@@ -1,0 +1,115 @@
+---
+// A toy order book: best price first, then first come, first served. The other traders are random.
+---
+
+<figure class="demo book" id="book" hidden>
+  <div class="levels" aria-hidden="true"></div>
+  <figcaption>
+    <p role="status">Every block is an order waiting its turn. Join the buyers and see how long yours takes to fill.</p>
+    <div class="acts">
+      <button type="button" class="act" data-do="join">Join the queue</button>
+      <button type="button" class="act" data-do="sell">Sell 500 now</button>
+      <button type="button" class="act" data-do="buy">Buy 500 now</button>
+    </div>
+  </figcaption>
+</figure>
+
+<script>
+  type Order = { size: number; mine?: boolean };
+  type Side = Map<number, Order[]>;
+  const fig = document.getElementById("book")!;
+  const box = fig.querySelector(".levels")!;
+  const status = fig.querySelector("figcaption p")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const DEPTH = 4;
+  const rand = (n: number) => Math.floor(Math.random() * n);
+  const some = (): Order => ({ size: 1 + rand(4) });
+  const bids: Side = new Map(), asks: Side = new Map();
+  const best = (s: Side) => (s === bids ? Math.max(...s.keys()) : Math.min(...s.keys()));
+  const step = (s: Side) => (s === bids ? -1 : 1);
+  const price = (p: number) => (p / 100).toFixed(2);
+  for (let i = 0; i < DEPTH; i++) {
+    bids.set(10000 - i, Array.from({ length: 3 + rand(3) }, some));
+    asks.set(10001 + i, Array.from({ length: 3 + rand(3) }, some));
+  }
+
+  // Keep DEPTH levels on each side, and at most one tick of empty space between them.
+  function refill() {
+    for (const s of [bids, asks]) {
+      if (!s.size) s.set(s === bids ? best(asks) - 1 : best(bids) + 1, [some(), some()]);
+      const top = best(s);
+      for (let i = 0; i < DEPTH; i++) if (!s.has(top + i * step(s))) s.set(top + i * step(s), [some(), some(), some()]);
+      for (const p of [...s.keys()]) if (Math.abs(p - top) >= DEPTH && !s.get(p)!.some((o) => o.mine)) s.delete(p);
+    }
+    while (best(asks) - best(bids) > 2) (Math.random() < 0.5 ? bids.set(best(bids) + 1, [some()]) : asks.set(best(asks) - 1, [some()]));
+  }
+  function take(s: Side, size: number) {
+    const from = best(s);
+    let left = size, orders = 0, mine = 0;
+    while (left > 0 && s.size) {
+      const p = best(s), queue = s.get(p)!, o = queue[0], n = Math.min(left, o.size);
+      left -= n; o.size -= n; orders++;
+      if (o.mine) mine += n;
+      if (!o.size) queue.shift();
+      if (!queue.length) s.delete(p);
+    }
+    refill();
+    return { orders, mine, moved: Math.abs(best(s) - from) };
+  }
+  const mine = () => { for (const [p, q] of bids) { const i = q.findIndex((o) => o.mine); if (i >= 0) return { p, ahead: q.slice(0, i).reduce((t, o) => t + o.size, 0) }; } };
+  const say = (t: string) => { status.textContent = t; };
+  function filled(r: { mine: number; moved: number }) {
+    if (!r.mine) return false;
+    say(mine() ? "Your order is partly filled. The rest keeps its place at the front."
+      : r.moved ? "Filled, and the price dropped right away. That is how a market maker loses the spread." : "Filled at your price, and the price held. This time you earned the spread.");
+    return true;
+  }
+  function draw() {
+    const levels: [Side, number][] = [
+      ...[...asks.keys()].sort((a, b) => b - a).slice(-DEPTH).map((p) => [asks, p] as [Side, number]),
+      ...[...bids.keys()].sort((a, b) => b - a).slice(0, DEPTH).map((p) => [bids, p] as [Side, number]),
+    ];
+    box.replaceChildren(...levels.map(([s, p]) => {
+      const row = document.createElement("div");
+      row.className = s === bids ? "bid" : "ask";
+      const label = document.createElement("span");
+      label.textContent = price(p);
+      row.append(label, ...s.get(p)!.slice(0, 9).map((o) => {
+        const el = document.createElement("i");
+        el.style.flexGrow = String(o.size);
+        el.style.maxWidth = `${o.size * 7}%`;
+        if (o.mine) { el.className = "mine"; el.textContent = "you"; }
+        return el;
+      }));
+      return row;
+    }));
+    const m = mine(), b = fig.querySelector<HTMLButtonElement>('[data-do="join"]')!;
+    b.textContent = m ? "Cancel my order" : "Join the queue";
+  }
+  function tick() {
+    const s = Math.random() < 0.5 ? bids : asks, dice = Math.random();
+    const queue = s.get(best(s) + rand(DEPTH) * step(s));
+    if (dice < 0.5) queue && queue.length < 8 && queue.push(some());
+    else if (dice < 0.72) { const i = queue ? queue.findIndex((o) => !o.mine) : -1; if (queue && i >= 0 && queue.length > 1) queue.splice(i, 1); }
+    else filled(take(s, 1 + rand(5)));
+    draw();
+  }
+  fig.querySelectorAll<HTMLElement>("[data-do]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.do === "join") {
+      const m = mine();
+      if (m) { const q = bids.get(m.p)!; q.splice(q.findIndex((o) => o.mine), 1); if (!q.length) bids.delete(m.p); refill(); say("Cancelled. Join again and you start at the back."); }
+      else { bids.get(best(bids))!.push({ size: 2, mine: true }); say(`You bid ${price(mine()!.p)} for 200 shares, with ${(mine()!.ahead * 100).toLocaleString("en-US")} ahead of you.`); }
+    } else {
+      const sell = b.dataset.do === "sell", r = take(sell ? bids : asks, 5);
+      if (!filled(r)) say(`${sell ? "Sold" : "Bought"} 500 shares from the front of the queue, across ${r.orders} order${r.orders > 1 ? "s" : ""}. ${r.moved ? "That used up the best price." : "The best price held."}`);
+    }
+    draw();
+  }));
+
+  draw();
+  let timer = 0;
+  new IntersectionObserver(([e]) => {
+    clearInterval(timer);
+    if (e.isIntersecting && !still.matches) timer = window.setInterval(() => { if (!document.hidden) tick(); }, 900);
+  }).observe(fig);
+</script>
